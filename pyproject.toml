@@ -1,0 +1,51 @@
+[project]
+name = "agentgov"
+version = "0.1.0"
+description = "Agent governance platform that generates standards-compliant AI Bills of Materials"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "sqlalchemy[asyncio]>=2.0.0",
+    "aiosqlite>=0.20.0",
+    "asyncpg>=0.30.0",
+    "psycopg2-binary>=2.9.0",
+    "alembic>=1.14.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "cyclonedx-python-lib>=11.11.0",
+    "opa-python-client>=2.0.0",
+    "weasyprint>=69.0",
+    "jinja2>=3.1.0",
+    "httpx>=0.28.0",
+    "python-multipart>=0.0.12",
+    "python-dateutil>=2.9.0",
+    "jsonschema>=4.26.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.28.0",
+    "ruff>=0.7.0",
+    "mypy>=1.13.0",
+    "pdfplumber>=0.11.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["templates/**/*.html", "alembic.ini", "alembic/**/*.mako", "alembic/**/*.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["app/tests"]
