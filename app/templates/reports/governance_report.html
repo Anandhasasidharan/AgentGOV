@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { margin: 2cm; size: A4; }
+  body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 11px; color: #333; }
+  h1 { font-size: 20px; color: #1a1a2e; border-bottom: 2px solid #1a1a2e; padding-bottom: 8px; }
+  h2 { font-size: 14px; color: #16213e; margin-top: 24px; }
+  h3 { font-size: 12px; color: #0f3460; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th { background: #1a1a2e; color: white; padding: 6px 8px; text-align: left; font-size: 10px; }
+  td { padding: 6px 8px; border-bottom: 1px solid #ddd; font-size: 10px; }
+  .risk-high { background: #ffebee; color: #c62828; }
+  .risk-medium { background: #fff8e1; color: #f57f17; }
+  .risk-low { background: #e8f5e9; color: #2e7d32; }
+  .summary-box { display: flex; gap: 12px; margin: 16px 0; }
+  .summary-card { flex: 1; padding: 12px; border-radius: 4px; text-align: center; }
+  .summary-card h3 { margin: 0 0 4px 0; font-size: 10px; text-transform: uppercase; }
+  .summary-card .value { font-size: 24px; font-weight: bold; }
+  .header { text-align: right; color: #666; font-size: 10px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="header">AgentGov Governance Report</div>
+<div class="header">Generated: {{ generated_at }}</div>
+
+<h1>Governance Report</h1>
+
+<h2>Risk Summary</h2>
+<div class="summary-box">
+  <div class="summary-card risk-high">
+    <h3>High Risk</h3>
+    <div class="value">{{ risk_summary.high_risk }}</div>
+  </div>
+  <div class="summary-card risk-medium">
+    <h3>Medium Risk</h3>
+    <div class="value">{{ risk_summary.medium_risk }}</div>
+  </div>
+  <div class="summary-card risk-low">
+    <h3>Low Risk</h3>
+    <div class="value">{{ risk_summary.low_risk }}</div>
+  </div>
+</div>
+
+<h2>Agent Inventory</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Framework</th>
+      <th>Risk Score</th>
+      <th>Tools</th>
+      <th>Drift</th>
+      <th>Compliance</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for agent in agents %}
+    <tr>
+      <td>{{ agent.name }}</td>
+      <td>{{ agent.framework or 'N/A' }}</td>
+      <td class="risk-{{ 'high' if agent.risk_score >= 0.7 else 'medium' if agent.risk_score >= 0.4 else 'low' }}">
+        {{ agent.risk_score }}
+      </td>
+      <td>{{ agent.tool_bindings | length }}</td>
+      <td>{{ 'Yes' if agent.has_drift else 'No' }}</td>
+      <td>{{ agent.compliance_pct or 0 }}%</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Recent Drift Events</h2>
+{% if drift_events %}
+<table>
+  <thead>
+    <tr>
+      <th>Agent</th>
+      <th>Detected</th>
+      <th>Changes</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for event in drift_events %}
+    <tr>
+      <td>{{ event.agent_name or event.agent_id }}</td>
+      <td>{{ event.detected_at }}</td>
+      <td>{{ event.changes | length }} change(s)</td>
+      <td>{{ 'Acknowledged' if event.acknowledged else 'Open' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No drift events detected.</p>
+{% endif %}
+
+<h2>Compliance Overview</h2>
+{% if compliance %}
+<table>
+  <thead>
+    <tr>
+      <th>Framework</th>
+      <th>Requirements Met</th>
+      <th>Overall</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>EU AI Act Annex IV</td>
+      <td>{{ compliance.eu_ai_act | selectattr('status', 'equalto', 'present') | list | length }} / {{ compliance.eu_ai_act | length }}</td>
+      <td>{{ compliance.overall_compliance_pct }}%</td>
+    </tr>
+    <tr>
+      <td>NIST AI RMF</td>
+      <td>{{ compliance.nist_ai_rmf | selectattr('status', 'equalto', 'present') | list | length }} / {{ compliance.nist_ai_rmf | length }}</td>
+      <td>{{ compliance.overall_compliance_pct }}%</td>
+    </tr>
+    <tr>
+      <td>ISO 42001</td>
+      <td>{{ compliance.iso_42001 | selectattr('status', 'equalto', 'present') | list | length }} / {{ compliance.iso_42001 | length }}</td>
+      <td>{{ compliance.overall_compliance_pct }}%</td>
+    </tr>
+  </tbody>
+</table>
+{% else %}
+<p>No compliance data available.</p>
+{% endif %}
+</body>
+</html>

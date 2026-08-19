@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { margin: 2cm; size: A4; }
+  body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 11px; color: #333; }
+  h1 { font-size: 20px; color: #1a1a2e; border-bottom: 2px solid #1a1a2e; padding-bottom: 8px; }
+  h2 { font-size: 14px; color: #16213e; margin-top: 24px; }
+  h3 { font-size: 12px; color: #0f3460; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th { background: #1a1a2e; color: white; padding: 6px 8px; text-align: left; font-size: 10px; }
+  td { padding: 6px 8px; border-bottom: 1px solid #ddd; font-size: 10px; vertical-align: top; }
+  .status-present { background: #e8f5e9; color: #2e7d32; }
+  .status-absent { background: #ffebee; color: #c62828; }
+  .header { text-align: right; color: #666; font-size: 10px; margin-bottom: 4px; }
+  .compliance-pct { font-size: 28px; font-weight: bold; text-align: center; margin: 16px 0; }
+</style>
+</head>
+<body>
+<div class="header">AgentGov Compliance Crosswalk</div>
+<div class="header">Generated: {{ generated_at }}</div>
+
+<h1>Compliance Crosswalk Report</h1>
+
+<div class="compliance-pct">
+  Overall Compliance: {{ compliance.overall_compliance_pct }}%
+</div>
+
+<h2>EU AI Act — Annex IV Documentation Requirements</h2>
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Requirement</th>
+      <th>Status</th>
+      <th>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for req in compliance.eu_ai_act %}
+    <tr>
+      <td>{{ req.requirement_id }}</td>
+      <td>{{ req.requirement_name }}</td>
+      <td class="status-{{ req.status }}">{{ req.status }}</td>
+      <td>{{ req.evidence_value or '-' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>NIST AI RMF — Govern / Map / Measure / Manage</h2>
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Requirement</th>
+      <th>Status</th>
+      <th>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for req in compliance.nist_ai_rmf %}
+    <tr>
+      <td>{{ req.requirement_id }}</td>
+      <td>{{ req.requirement_name }}</td>
+      <td class="status-{{ req.status }}">{{ req.status }}</td>
+      <td>{{ req.evidence_value or '-' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>ISO 42001 — AI Management System Controls</h2>
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Requirement</th>
+      <th>Status</th>
+      <th>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for req in compliance.iso_42001 %}
+    <tr>
+      <td>{{ req.requirement_id }}</td>
+      <td>{{ req.requirement_name }}</td>
+      <td class="status-{{ req.status }}">{{ req.status }}</td>
+      <td>{{ req.evidence_value or '-' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</body>
+</html>
