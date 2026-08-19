@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Validate Rego syntax
+        run: |
+          curl -Lo /tmp/opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64_static
+          chmod +x /tmp/opa
+          /tmp/opa check policies/*.rego
+      - name: Run unit tests
+        run: python -m pytest app/tests/ -q --ignore=app/tests/test_policy_integration.py
+
+  integration:
+    name: Integration tests (OPA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Start OPA
+        run: docker compose up -d opa
+      - name: Wait for OPA
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8181/health >/dev/null 2>&1; then exit 0; fi
+            sleep 2
+          done
+          echo "OPA did not become healthy" >&2
+          docker compose logs opa || true
+          exit 1
+      - name: Run integration tests
+        run: AGENTGOV_OPA_HOST=localhost AGENTGOV_OPA_PORT=8181 python -m pytest app/tests/test_policy_integration.py -v --tb=short
+      - name: Stop OPA
+        if: always()
+        run: docker compose stop opa

@@ -1,0 +1,63 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - AGENTGOV_DATABASE_URL=postgresql+asyncpg://agentgov:agentgov@db:5432/agentgov
+      - AGENTGOV_DATABASE_URL_SYNC=postgresql://agentgov:agentgov@db:5432/agentgov
+      - AGENTGOV_OPA_HOST=opa
+      - AGENTGOV_OPA_PORT=8181
+      - AGENTGOV_CDXGEN_ENABLED=false
+    depends_on:
+      db:
+        condition: service_healthy
+      opa:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # One-shot migration runner: applies Alembic migrations before the app
+  # serves traffic. App startup also runs `alembic upgrade head` (idempotent),
+  # so a missed migration can never silently serve against a stale schema.
+  migrate:
+    build: .
+    command: ["sh", "-c", "alembic -c /app/app/alembic.ini upgrade head"]
+    environment:
+      - AGENTGOV_DATABASE_URL=postgresql+asyncpg://agentgov:agentgov@db:5432/agentgov
+      - AGENTGOV_DATABASE_URL_SYNC=postgresql://agentgov:agentgov@db:5432/agentgov
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_USER=agentgov
+      - POSTGRES_PASSWORD=agentgov
+      - POSTGRES_DB=agentgov
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentgov"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  opa:
+    image: openpolicyagent/opa:1.19.1
+    # Bind 0.0.0.0, not the default localhost:8181: inside the container
+    # localhost is the container's loopback, so the published host port
+    # would never reach OPA (CI wait-for-health hangs until timeout).
+    command: ["run", "--server", "--addr=0.0.0.0:8181", "--log-level=debug", "/policies"]
+    ports:
+      - "8181:8181"
+    volumes:
+      - ./policies:/policies
+
+volumes:
+  pgdata:
