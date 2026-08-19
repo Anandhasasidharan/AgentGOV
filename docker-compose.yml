@@ -49,8 +49,11 @@ services:
       retries: 5
 
   opa:
-    image: openpolicyagent/opa:latest
-    command: ["run", "--server", "--log-level=debug", "/policies"]
+    image: openpolicyagent/opa:1.19.1
+    # Bind 0.0.0.0, not the default localhost:8181: inside the container
+    # localhost is the container's loopback, so the published host port
+    # would never reach OPA (CI wait-for-health hangs until timeout).
+    command: ["run", "--server", "--addr=0.0.0.0:8181", "--log-level=debug", "/policies"]
     ports:
       - "8181:8181"
     volumes:
