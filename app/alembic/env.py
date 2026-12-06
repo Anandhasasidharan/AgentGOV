@@ -4,6 +4,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+from sqlalchemy.engine import make_url
 
 from app.config import settings
 from app.database import Base
@@ -12,7 +13,13 @@ from app.database import Base
 from app.models import agent, bom_record, drift_event, policy_result  # noqa: F401
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url_sync)
+database_url = make_url(settings.database_url_sync)
+if database_url.drivername == "postgresql":
+    # The project installs psycopg2. SQLAlchemy 2.1 defaults to psycopg.
+    database_url = database_url.set(drivername="postgresql+psycopg2")
+config.set_main_option(
+    "sqlalchemy.url", database_url.render_as_string(hide_password=False).replace("%", "%%")
+)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
