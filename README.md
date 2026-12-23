@@ -2,6 +2,18 @@
 
 AgentGOV is an AI agent governance application. Register agents, generate versioned AI Bills of Materials (AI BOMs), check configuration drift, score declared risk, and record policy decisions from [Open Policy Agent](https://www.openpolicyagent.org/). A React dashboard displays the inventory, BOMs, risk scores, decisions, and governance reports.
 
+## OWASP Top 10 for Agentic Applications (2026)
+
+This project addresses selected risks from the [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/). The mapping describes scoped controls and assessment capabilities, not OWASP certification or complete prevention.
+
+| OWASP risk | Coverage type | Project capability and evidence |
+| --- | --- | --- |
+| [ASI03: Identity and Privilege Abuse](https://genai.owasp.org/agentic-applications-2026/asi03-identity-and-privilege-abuse/) | Supporting control | Declared identity and permission risk plus recorded OPA policy decisions support least-privilege review. [Policy evaluation API](app/api/policies.py). |
+| [ASI04: Agentic Supply Chain Vulnerabilities](https://genai.owasp.org/agentic-applications-2026/asi04-agentic-supply-chain-vulnerabilities/) | Governance / assessment | Versioned SPDX and CycloneDX AI BOMs inventory declared agent components and tool bindings; [BOM generation](app/api/bom.py) and [drift checks](app/api/drift.py) support review of changes. |
+| [ASI10: Rogue Agents](https://genai.owasp.org/agentic-applications-2026/asi10-rogue-agents/) | Supporting control | Configuration drift and recorded policy decisions provide oversight signals for investigation of agents operating outside their declared configuration. [Drift API](app/api/drift.py). |
+
+**Scope and limitations:** BOMs reflect supplied metadata rather than independent artifact attestation. Policy results must be enforced by the calling system; drift is not proof of compromise and this does not verify an entire supply chain.
+
 ## What it does
 
 | Feature | Behavior |
